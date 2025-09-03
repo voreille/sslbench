@@ -11,7 +11,7 @@
 - **Data formats**: HDF5 for embeddings, Parquet/JSONL for tile index. Never change schema silently—add version/migration.
 
 ## Developer Workflows
-- All workflows are CLI-driven via Typer; configs in `configs/`.
+- All workflows are CLI-driven; configs in `configs/`.
 - Determinism is critical: always set seeds, expose `--deterministic`, log all relevant metadata.
 - Use stateless commands; avoid global state.
 - Example CLI:

@@ -44,3 +44,6 @@ ENV/
 *.bak
 *.swp
 *.tmp
+
+# data
+data/
