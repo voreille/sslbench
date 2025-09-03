@@ -1,0 +1,1 @@
+# Encoder protocol base class

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+
+# Jupyter
+.ipynb_checkpoints
+
+# VSCode
+.vscode/
+
+# Logs and outputs
+runs/
+logs/
+*.log
+
+# Test, coverage, and CI
+.coverage
+.tox/
+.nox/
+pytest_cache/
+.cache/
+htmlcov/
+
+# Environment
+.env
+.venv/
+venv/
+ENV/
+
+# MacOS
+.DS_Store
+
+# Others
+*.bak
+*.swp
+*.tmp
