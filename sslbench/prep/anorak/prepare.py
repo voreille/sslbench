@@ -14,6 +14,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
 log = logging.getLogger("prepare_anorak")
 
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".tif", ".tiff")
+UNVALID_LABEL = 255
 
 
 def compute_resize_factor(
@@ -72,7 +73,7 @@ def pad_to_multiple(img: Image.Image, tile: int,
     pad_b = (tile - (h % tile)) % tile
     if pad_r == 0 and pad_b == 0:
         return img, (0, 0)
-    fill = 255 if is_mask else (255, 255, 255)
+    fill = UNVALID_LABEL if is_mask else (255, 255, 255)
     padded = ImageOps.expand(img, border=(0, 0, pad_r, pad_b), fill=fill)
     return padded, (pad_r, pad_b)
 
@@ -143,7 +144,7 @@ def main(
     num_classes: int = 7,  # adjust to your mask schema
     ignore_label: Optional[int] = 0,  # e.g., 0 = background/tissue
     min_foreground_ratio: float = 0.0,
-    max_padding_ratio: float = 0.0,
+    min_valid_pixel_ratio: float = 0.0,
     index_path: Optional[Union[str, None]] = None,
 ):
     images_dir_path = Path(images_dir).resolve()
@@ -181,13 +182,6 @@ def main(
             img = maybe_resize(img, resize_factor, is_mask=False)
             msk = maybe_resize(msk, resize_factor, is_mask=True)
 
-            np_msk = np.array(msk)
-            # Check if all pixels are zero
-            is_all_zero = np.all(np_msk == 0)
-            if is_all_zero:
-                list_no_valid_mask.append(msk_path)
-                continue
-
             # pad or crop to multiple of tile_size
             if pad_mode == "pad":
                 img, (pad_r, pad_b) = pad_to_multiple(img,
@@ -222,6 +216,11 @@ def main(
                                                    ignore_label=ignore_label)
                 foreground_ratio = 1.0 - (ratios[ignore_label]
                                           if ignore_label is not None else 0.0)
+                valid_ratio = np.mean(m_arr != UNVALID_LABEL)
+
+                if valid_ratio <= float(min_valid_pixel_ratio):
+                    continue
+
                 if foreground_ratio <= float(min_foreground_ratio):
                     continue  # skip mostly-background tiles
 
@@ -373,7 +372,7 @@ if __name__ == "__main__":
     parser.add_argument("--num_classes", type=int, default=7)
     parser.add_argument("--ignore_label", type=int, default=0)
     parser.add_argument("--min_foreground_ratio", type=float, default=0.0)
-    parser.add_argument("--max_padding_ratio", type=float, default=0.0)
+    parser.add_argument("--min_valid_pixel_ratio", type=float, default=0.0)
     parser.add_argument("--index_path", type=str, default=None)
 
     ns = parser.parse_args()
